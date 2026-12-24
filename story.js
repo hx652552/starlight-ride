@@ -60,7 +60,7 @@
 
   /* ---- Local Assets ---- */
   const STILLS = {
-    P02: 'assets/photos/P02.jpeg',
+    P02: 'assets/photos/P02.jpeg?v=5',
     P01: 'assets/photos/P01.jpg',
     C01A_S: 'assets/stills/C01A_S.png',
     W01: 'assets/stills/W01.png',
