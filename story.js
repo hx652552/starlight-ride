@@ -977,6 +977,8 @@
 
     try {
       w04BlowPrompt.textContent = '正在准备麦克风，请允许访问…';
+      // Switch iOS AudioSession from 'playback' -> 'play-and-record' so Safari shows mic permission prompt!
+      window.fairyAudio.prepareForMic();
       // Guard against embedded webviews where getUserMedia silently hangs without resolving/rejecting
       const micPromise = navigator.mediaDevices.getUserMedia({
         audio: {
@@ -1096,6 +1098,7 @@
       micStream.getTracks().forEach((t) => t.stop());
       micStream = null;
     }
+    window.fairyAudio.restorePlaybackSession();
     window.fairyAudio.setDuck(1.0);
   }
 

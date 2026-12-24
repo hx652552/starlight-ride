@@ -139,6 +139,28 @@ class FairyAudioEngine {
     this.setMood(this.mood);
   }
 
+  prepareForMic() {
+    // CRITICAL for iOS 17+ Safari: 'playback' session blocks getUserMedia!
+    // Must switch to 'play-and-record' (or 'auto') synchronously before requesting microphone.
+    try {
+      if ('audioSession' in navigator && navigator.audioSession) {
+        try {
+          navigator.audioSession.type = 'play-and-record';
+        } catch (_e1) {
+          navigator.audioSession.type = 'auto';
+        }
+      }
+    } catch (_e) {}
+  }
+
+  restorePlaybackSession() {
+    try {
+      if ('audioSession' in navigator && navigator.audioSession) {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (_e) {}
+  }
+
   applyVolumeSmooth() {
     const bgm = this.ensureBgmElement();
     if (!bgm) return;
