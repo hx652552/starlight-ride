@@ -559,7 +559,47 @@
     }
   }
 
-  /* ---- Canvas Resize & Particle Helpers ---- */
+  /* ---- Canvas Resize & Exact object-fit:cover Coordinate Mapping ---- */
+  function mapMediaPoint(nx, ny) {
+    const mediaAspect = 9 / 16;
+    const stageAspect = stageW / Math.max(1, stageH);
+    let renderW = stageW;
+    let renderH = stageH;
+    let offsetX = 0;
+    let offsetY = 0;
+    if (stageAspect < mediaAspect) {
+      // Taller mobile screen (e.g., iPhone 9:19.5): height matches, sides gently cropped
+      renderH = stageH;
+      renderW = stageH * mediaAspect;
+      offsetX = (stageW - renderW) / 2;
+    } else {
+      // Shorter viewport (e.g., Safari with address bar): width matches, top/bottom gently cropped
+      renderW = stageW;
+      renderH = stageW / mediaAspect;
+      offsetY = (stageH - renderH) / 2;
+    }
+    return { x: offsetX + nx * renderW, y: offsetY + ny * renderH };
+  }
+
+  function syncHotspotsToCover() {
+    const wandPt = mapMediaPoint(0.268, 0.692);
+    w01WandHotspot.style.left = `${wandPt.x}px`;
+    w01WandHotspot.style.top = `${wandPt.y}px`;
+
+    const ponyCoords = {
+      red: [0.46, 0.63],
+      black: [0.63, 0.65],
+      white: [0.84, 0.66],
+    };
+    uiW03.querySelectorAll('.pony-hotspot').forEach((btn) => {
+      const pair = ponyCoords[btn.dataset.pony];
+      if (!pair) return;
+      const pt = mapMediaPoint(pair[0], pair[1]);
+      btn.style.left = `${pt.x}px`;
+      btn.style.top = `${pt.y}px`;
+    });
+  }
+
   function resizeCanvas() {
     const rect = stage.getBoundingClientRect();
     stageW = rect.width;
@@ -568,8 +608,10 @@
     fxCanvas.width = Math.round(stageW * dpr);
     fxCanvas.height = Math.round(stageH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    syncHotspotsToCover();
   }
   window.addEventListener('resize', resizeCanvas);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
 
   function spawnStardust(x, y, count = 12, color = '#ffe8a3', speed = 1.4) {
     for (let i = 0; i < count; i++) {
@@ -644,7 +686,8 @@
 
     if (fxMode === 'w01_wait') {
       const pulse = 0.68 + 0.32 * Math.sin(fxTime * 3.4);
-      drawEightPointStar(stageW * 0.268, stageH * 0.692, 9 * pulse, 2, 0.85);
+      const wandPt = mapMediaPoint(0.268, 0.692);
+      drawEightPointStar(wandPt.x, wandPt.y, 9 * pulse, 2, 0.85);
       if (w01Trail.length > 1) {
         ctx.save();
         ctx.lineCap = 'round';
@@ -692,8 +735,9 @@
 
     if (fxMode === 'w04_wait') {
       W04_CANDLES.forEach((c, idx) => {
-        const fx = c.x * stageW;
-        const fy = c.y * stageH;
+        const pt = mapMediaPoint(c.x, c.y);
+        const fx = pt.x;
+        const fy = pt.y;
         const sway = Math.sin(fxTime * 11 + idx * 1.9) * (1.8 + flameWind * 6.5) + flameWind * 15;
         const r = 24 + Math.sin(fxTime * 14 + idx) * 2.5;
         ctx.save();

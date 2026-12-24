@@ -1,0 +1,18 @@
+{
+  "name": "为你留的最后一圈",
+  "short_name": "最后一圈",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080a18",
+  "theme_color": "#080a18",
+  "icons": [
+    {
+      "src": "assets/stills/C01A_S.png",
+      "sizes": "941x1672",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
