@@ -57,7 +57,7 @@
           <button id="btnStart" class="magic-btn" type="button">
             <span class="btn-label">打开童话</span>
           </button>
-          <p class="start-hint">建议开启声音，轻触屏幕进入</p>
+          <p class="start-hint">请调大手机音量（建议关闭静音），轻触进入</p>
         </div>
       </section>
 
@@ -159,7 +159,10 @@
     </div>
   </div>
 
-  <script src="audio.js?v=5"></script>
-  <script src="story.js?v=5"></script>
+  <!-- Native studio acoustic BGM track (also ensures iOS playback session works in silent mode) -->
+  <audio id="bgmAudio" src="assets/audio/bgm.m4a?v=6" loop playsinline preload="auto"></audio>
+
+  <script src="audio.js?v=6"></script>
+  <script src="story.js?v=6"></script>
 </body>
 </html>
